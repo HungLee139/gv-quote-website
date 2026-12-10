@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get a Custom Quote — Green Vent</title>
+<link rel="stylesheet" href="_ds/green-vent-design-system-1e44af40-c18e-40a2-9801-796d5cb9da85/colors_and_type.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f9f6;color:#1a1a1a;font-family:var(--font-sans,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif)}
+input,select,button,textarea{font-family:inherit}
+input::placeholder{color:#aaa}
+input:focus,select:focus,textarea:focus{border-color:#237D28!important;outline:none;box-shadow:0 0 0 3px rgba(35,125,40,.12)}
+.gv-num::-webkit-outer-spin-button,.gv-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.gv-num{-moz-appearance:textfield}
+@keyframes gv-pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes gv-toast{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.fade-in{animation:fadeIn .3s ease}
+@media print{
+  @page{size:A4;margin:12mm}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  html,body{background:#fff!important}
+  .no-print{display:none!important}
+  .print-area{box-shadow:none!important;border:none!important;margin:0!important;border-radius:0!important;width:100%!important;max-width:none!important;padding:24px!important;background:#fff!important}
+  .preview-outer{background:#fff!important;padding:0!important}
+  .pv-row{break-inside:avoid}
+  .tech-specs-section{break-before:page!important;page-break-before:always!important}
+  .print-only{display:block!important}
+  .submitted-screen{display:none!important}
+}
+
+/* Product cards */
+.prod-card{border:2px solid #e8ece8;border-radius:14px;padding:0;cursor:pointer;transition:all .2s;background:#fff;overflow:hidden;position:relative}
+.prod-card:hover{border-color:#237D28;box-shadow:0 4px 20px rgba(35,125,40,.15);transform:translateY(-2px)}
+.prod-card.selected{border-color:#237D28;box-shadow:0 0 0 3px rgba(35,125,40,.2)}
+.prod-card img{width:100%;height:160px;object-fit:cover;display:block;background:#f5f5f3}
+.prod-card-body{padding:14px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;line-height:1.4}
+.badge-green{background:#e8f4e8;color:#237D28}
+.badge-gray{background:#f0f0ee;color:#666}
+.badge-teal{background:#e6f4f1;color:#0e7260}
+.badge-orange{background:#fff3e8;color:#c05c00}
+
+/* Steps */
+.step-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.step-num{width:28px;height:28px;border-radius:50%;background:#237D28;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-title{font-weight:700;font-size:16px}
+
+/* Table inputs */
+.tbl-inp{padding:6px 8px;border-radius:7px;border:1px solid #dde3dd;font-size:12px;color:#1a1a1a;background:#fff;width:100%}
+.tbl-inp:focus{border-color:#237D28;outline:none;box-shadow:0 0 0 2px rgba(35,125,40,.1)}
+
+/* Buttons */
+.btn-primary{padding:11px 24px;border-radius:10px;border:none;background:#237D28;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;box-shadow:0 2px 8px rgba(35,125,40,.3)}
+.btn-primary:hover{background:#1a5e1f;box-shadow:0 4px 12px rgba(35,125,40,.4)}
+.btn-secondary{padding:9px 18px;border-radius:10px;border:1px solid #dde3dd;background:#fff;font-size:13px;font-weight:500;cursor:pointer;color:#444;transition:all .15s}
+.btn-secondary:hover{border-color:#237D28;color:#237D28}
+
+/* Catalog badge */
+.custom-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;background:#fff8e8;color:#b45309;border:1px solid #fde68a;border-radius:6px;padding:2px 6px;font-weight:600}
+.catalog-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;background:#e8f4e8;color:#237D28;border:1px solid #86efac;border-radius:6px;padding:2px 6px;font-weight:600}
+
+/* Section card */
+.section-card{background:#fff;border-radius:14px;border:1px solid #e8ece8;padding:24px 28px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+
+/* Scrollable table wrapper */
+.table-scroll{overflow-x:auto;border-radius:10px;border:1px solid #e8ece8}
+
+/* Admin modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+
+/* Stepper */
+.stepper{display:flex;gap:0;margin-bottom:32px;position:relative}
+.stepper::before{content:'';position:absolute;top:14px;left:14px;right:14px;height:2px;background:#e8ece8;z-index:0}
+.step-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;z-index:1}
+.step-dot{width:28px;height:28px;border-radius:50%;border:2px solid #e8ece8;background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#aaa;transition:all .3s}
+.step-dot.active{border-color:#237D28;background:#237D28;color:#fff}
+.step-dot.done{border-color:#237D28;background:#237D28;color:#fff}
+.step-label{font-size:11px;color:#aaa;font-weight:500;text-align:center;transition:color .3s}
+.step-label.active{color:#237D28;font-weight:600}
+.step-label.done{color:#237D28}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<script type="text/babel">
+const {useState, useEffect, useRef, useCallback} = React;
+
+// ── APPS SCRIPT URL (replace after deploy) ────────────────────────────────
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbybqeDD1n53jPSI296aT5QZ-qRH1jBh5K3uNfWdGMwEMQzE0tQ28vh-zAzF1WxI0eg/exec';
+
+// ── CATALOG DATA from product lineup CSV (active SKUs only) ──────────────
+const CATALOG = [
+  // DLS White
+  {type:'DLS',x:6,y:4,color:'W',sku:'GV.LSD.064W',price:31.79,weightKg:0.288,boxMm:'210x160x60'},
+  {type:'DLS',x:6,y:6,color:'W',sku:'GV.DLS.066N',price:38.79,weightKg:0.396,boxMm:'210x210x60'},
+  {type:'DLS',x:8,y:4,color:'W',sku:'GV.DLS.084N',price:34.79,weightKg:0.344,boxMm:'260x160x60'},
+  {type:'DLS',x:8,y:6,color:'W',sku:'GV.LSD.086W',price:42.79,weightKg:0.469,boxMm:'260x210x60'},
+  {type:'DLS',x:10,y:4,color:'W',sku:'GV.DLS.104N',price:36.79,weightKg:0.399,boxMm:'310x160x60'},
+  {type:'DLS',x:10,y:4,color:'W',sku:'GV.LSD.104W2P',price:64.79,weightKg:0.799,boxMm:'310x310x60',pack:2},
+  {type:'DLS',x:10,y:6,color:'W',sku:'GV.DLS.106C',price:44.79,weightKg:0.543,boxMm:'310x210x60'},
+  {type:'DLS',x:10,y:8,color:'W',sku:'GV.DLS.108N',price:55.79,weightKg:0.699,boxMm:'310x260x60'},
+  {type:'DLS',x:12,y:2,color:'W',sku:'GV.LSD.122W',price:36.79,weightKg:0.304,boxMm:'360x100x60'},
+  {type:'DLS',x:12,y:4,color:'W',sku:'GV.DLS.124N',price:38.79,weightKg:0.455,boxMm:'360x160x60'},
+  {type:'DLS',x:12,y:6,color:'W',sku:'GV.DLS.126N',price:47.79,weightKg:0.617,boxMm:'360x210x60'},
+  {type:'DLS',x:12,y:8,color:'W',sku:'GV.DLS.128N',price:59.79,weightKg:0.791,boxMm:'360x260x60'},
+  {type:'DLS',x:14,y:2,color:'W',sku:'GV.LSD.142W',price:39.79,weightKg:0.341,boxMm:'410x100x60'},
+  {type:'DLS',x:14,y:6,color:'W',sku:'GV.DLS.146N',price:49.79,weightKg:0.691,boxMm:'410x210x60'},
+  {type:'DLS',x:14,y:8,color:'W',sku:'GV.LSD.148W',price:68.79,weightKg:0.883,boxMm:'410x260x60'},
+  {type:'DLS',x:8,y:8,color:'W',sku:'GV.LSD.088W',price:48.79,weightKg:0.606,boxMm:'260x260x60'},
+  {type:'DLS',x:10,y:10,color:'W',sku:'GV.LSD.101N',price:64.79,weightKg:0.865,boxMm:'310x310x60'},
+  {type:'DLS',x:12,y:12,color:'W',sku:'GV.LSD.1212',price:79.79,weightKg:1.171,boxMm:'360x360x60'},
+  // DLS Black
+  {type:'DLS',x:12,y:2,color:'B',sku:'GV.DLS.122B',price:36.79,weightKg:0.304,boxMm:'360x100x60'},
+  {type:'DLS',x:10,y:4,color:'B',sku:'GV.DLS.104B2P',price:64.79,weightKg:0.799,boxMm:'310x310x60',pack:2},
+  {type:'DLS',x:10,y:6,color:'B',sku:'GV.DLS.106B',price:46.79,weightKg:0.543,boxMm:'310x210x60'},
+  {type:'DLS',x:12,y:4,color:'B',sku:'GV.DLS.124B',price:39.79,weightKg:0.455,boxMm:'360x160x60'},
+  {type:'DLS',x:12,y:6,color:'B',sku:'GV.DLS.126B',price:49.79,weightKg:0.617,boxMm:'360x210x60'},
+  {type:'DLS',x:14,y:2,color:'B',sku:'GV.DLS.142B',price:39.79,weightKg:0.341,boxMm:'410x100x60'},
+  {type:'DLS',x:14,y:6,color:'B',sku:'GV.DLS.146B',price:54.79,weightKg:0.691,boxMm:'410x210x60'},
+  {type:'DLS',x:8,y:4,color:'B',sku:'GV.LSD.084B',price:35.79,weightKg:0.344,boxMm:'260x160x60'},
+  {type:'DLS',x:10,y:4,color:'B',sku:'GV.LSD.104B',price:37.79,weightKg:0.399,boxMm:'310x160x60'},
+  // LSD White
+  {type:'LSD',x:6,y:6,color:'W',sku:'GV.LSD.S066W',price:32.79,weightKg:0.339,boxMm:'210x210x45'},
+  {type:'LSD',x:8,y:4,color:'W',sku:'GV.LSD.S084W',price:29.79,weightKg:0.313,boxMm:'260x160x45'},
+  {type:'LSD',x:8,y:8,color:'W',sku:'GV.LSD.S088W',price:41.79,weightKg:0.509,boxMm:'260x260x45'},
+  {type:'LSD',x:10,y:4,color:'W',sku:'GV.LSD.S104W',price:31.79,weightKg:0.367,boxMm:'310x160x45'},
+  {type:'LSD',x:10,y:6,color:'W',sku:'GV.LSD.S106W',price:36.79,weightKg:0.483,boxMm:'310x210x45'},
+  {type:'LSD',x:10,y:8,color:'W',sku:'GV.LSD.S108W',price:47.79,weightKg:0.600,boxMm:'310x260x45'},
+  {type:'LSD',x:10,y:10,color:'W',sku:'GV.LSD.S1010W',price:54.79,weightKg:0.716,boxMm:'310x310x45'},
+  {type:'LSD',x:12,y:4,color:'W',sku:'GV.LSD.S124W',price:32.79,weightKg:0.421,boxMm:'360x160x45'},
+  {type:'LSD',x:12,y:6,color:'W',sku:'GV.LSD.S126W',price:39.79,weightKg:0.556,boxMm:'360x210x45'},
+  {type:'LSD',x:12,y:8,color:'W',sku:'GV.LSD.S128W',price:50.79,weightKg:0.690,boxMm:'360x260x45'},
+  {type:'LSD',x:14,y:6,color:'W',sku:'GV.LSD.S146W',price:43.79,weightKg:0.628,boxMm:'410x210x45'},
+  // ARG White
+  {type:'ARG',x:6,y:4,color:'W',sku:'GV.ARG.064W',price:20.79,weightKg:0.229,boxMm:'210x160x47'},
+  {type:'ARG',x:6,y:6,color:'W',sku:'GV.ARG.066W',price:25.79,weightKg:0.443,boxMm:'210x210x47'},
+  {type:'ARG',x:8,y:8,color:'W',sku:'GV.ARG.088W',price:32.79,weightKg:0.604,boxMm:'260x260x47'},
+  {type:'ARG',x:10,y:4,color:'W',sku:'GV.ARG.104W',price:27.79,weightKg:0.490,boxMm:'310x160x47'},
+  {type:'ARG',x:10,y:6,color:'W',sku:'GV.ARG.106W',price:30.79,weightKg:0.588,boxMm:'310x210x47'},
+  {type:'ARG',x:10,y:10,color:'W',sku:'GV.ARG.1010W',price:38.79,weightKg:0.785,boxMm:'310x310x47'},
+  {type:'ARG',x:12,y:6,color:'W',sku:'GV.ARG.126W',price:36.79,weightKg:0.660,boxMm:'360x210x47'},
+  {type:'ARG',x:12,y:12,color:'W',sku:'GV.ARG.1212W',price:58.79,weightKg:0.986,boxMm:'360x360x47'},
+  {type:'ARG',x:14,y:6,color:'W',sku:'GV.ARG.146W',price:38.79,weightKg:0.733,boxMm:'410x210x47'},
+  // AFL
+  {type:'AFL',x:10,y:4,color:'W',sku:'GV.AFL.104W',price:33.79,weightKg:0.498,boxMm:'310x160x47'},
+  {type:'AFL',x:10,y:4,color:'MB',sku:'GV.AFL.104MB',price:33.79,weightKg:0.498,boxMm:'310x160x47'},
+  {type:'AFL',x:10,y:4,color:'MG',sku:'GV.AFL.104MG',price:33.79,weightKg:0.498,boxMm:'310x160x47'},
+  // RFG
+  {type:'RFG',x:10,y:4,color:'W',sku:'GV.RFG.104W',price:29.79,weightKg:0.498,boxMm:'310x160x47'},
+  {type:'RFG',x:10,y:4,color:'MB',sku:'GV.RFG.104MB',price:29.79,weightKg:0.498,boxMm:'310x160x47'},
+  {type:'RFG',x:10,y:4,color:'MG',sku:'GV.RFG.104MG',price:29.79,weightKg:0.498,boxMm:'310x160x47'},
+  // SFL (no custom)
+  {type:'SFL',x:10,y:4,color:'MB',sku:'GV.FL.104MB',price:19.79,weightKg:0.59,boxMm:'319x154x52'},
+  {type:'SFL',x:10,y:4,color:'BR',sku:'GV.FL.104BR',price:19.79,weightKg:0.59,boxMm:'319x154x52'},
+  {type:'SFL',x:10,y:4,color:'MB',sku:'GV.FL.104MB2P',price:28.79,weightKg:1.152,boxMm:'325x152x100',pack:2},
+  {type:'SFL',x:10,y:4,color:'BR',sku:'GV.FL.104BR2P',price:28.79,weightKg:1.152,boxMm:'325x152x100',pack:2},
+  // 2WS (no custom)
+  {type:'2WS',x:10,y:4,color:'W',sku:'GV.2WS.104W',price:15.79,weightKg:0.44,boxMm:'297x146x35'},
+  {type:'2WS',x:10,y:6,color:'W',sku:'GV.2WS.106W',price:17.79,weightKg:0.621,boxMm:'297x197x35'},
+  {type:'2WS',x:12,y:6,color:'W',sku:'GV.2WS.126W',price:19.79,weightKg:0.689,boxMm:'349x197x38'},
+  {type:'2WS',x:10,y:6,color:'W',sku:'GV.2WS.106W4P',price:43.79,weightKg:2.409,boxMm:'302x205x147',pack:4},
+];
+
+// No-custom types
+const NO_CUSTOM = ['SFL','2WS'];
+
+// ── Product definitions ───────────────────────────────────────────────────
+const PRODUCTS = {
+  DLS:{
+    name:'Standard Linear Slot Diffuser',
+    shortName:'Linear Slot Diffuser',
+    img:'https://cdn.shopify.com/s/files/1/0916/9138/5204/files/3_Slot_Linear_Diffuser.png?v=1779853898',
+    link:'https://www.greenvent.us/collections/premium-aluminum-linear-slot-diffuser',
+    material:'Aluminum',
+    locations:['Ceiling','Wall','Floor'],
+    functions:['Supply','Return'],
+    colors:['W','B'],
+    addons:['Deflector bar','Mounting screws','Installation guide'],
+    notes:'For return air use: not compatible with standard air vent filters',
+    customOk:true,
+    filterNote:null
+  },
+  LSD:{
+    name:'Linear Slot Diffuser — Slim Design',
+    shortName:'Slim Linear Diffuser',
+    img:'https://cdn.shopify.com/s/files/1/0916/9138/5204/files/Slot_Linear_Diffuser_-_Type_S.png?v=1779853897',
+    link:'https://www.greenvent.us/collections/slim-design-aluminum-linear-slot-diffuser',
+    material:'Aluminum',
+    locations:['Ceiling','Wall'],
+    functions:['Supply','Return'],
+    colors:['W','B'],
+    addons:['Deflector bar','Mounting screws','Installation guide'],
+    notes:'For return air use: not compatible with standard air vent filters',
+    customOk:true,
+    filterNote:null
+  },
+  ARG:{
+    name:'Air Return Grille',
+    shortName:'Air Return Grille',
+    img:'https://cdn.shopify.com/s/files/1/0916/9138/5204/files/Air_Return_Grille_b6e17dc0-62d9-4d02-824e-b9f994c6d0d7.png?v=1780152264',
+    link:'https://www.greenvent.us/collections/air-return-grille',
+    material:'Aluminum',
+    locations:['Ceiling','Wall'],
+    functions:['Return'],
+    colors:['W'],
+    addons:['Pre-filter included','Mounting screws','Installation guide'],
+    notes:null,
+    customOk:true,
+    filterNote:'Pre-filter included'
+  },
+  AFL:{
+    name:'Aluminum Floor Register',
+    shortName:'Floor Register',
+    img:'https://cdn.shopify.com/s/files/1/0916/9138/5204/files/Black_-_Aluminum_Floor_Register.png?v=1780629364',
+    link:'https://www.greenvent.us/collections/aluminum-floor-register',
+    material:'Aluminum',
+    locations:['Floor'],
+    functions:['Supply','Return'],
+    colors:['W','MB','MG'],
+    addons:['Installation guide'],
+    notes:null,
+    customOk:true,
+    filterNote:null
+  },
+  RFG:{
+    name:'Aluminum Floor Return Grille',
+    shortName:'Floor Return Grille',
+    img:'https://cdn.shopify.com/s/files/1/0916/9138/5204/files/RFG-MG.png?v=1782200459',
+    link:'https://www.greenvent.us/collections/aluminum-floor-register',
+    material:'Aluminum',
+    locations:['Floor'],
+    functions:['Return'],
+    colors:['W','MB','MG'],
+    addons:['Pre-filter included','Installation guide'],
+    notes:null,
+    customOk:true,
+    filterNote:'Pre-filter included'
+  },
+  SFL:{
+    name:'2-Way Steel Floor Register',
+    shortName:'Steel Floor Register',
+    img:'https://cdn.shopify.com/s/files/1/0916/9138/5204/files/Black_Floor_Register.png?v=1779853899',
+    link:'https://www.greenvent.us/collections/floor-register',
+    material:'Steel',
+    locations:['Floor'],
+    functions:['Supply','Return'],
+    colors:['MB','BR'],
+    addons:['Floor register trap included','Installation guide'],
+    notes:'Available in standard size 10×4 only',
+    customOk:false,
+    filterNote:'Floor register trap included'
+  },
+  '2WS':{
+    name:'2-Way Steel HVAC Register',
+    shortName:'Steel HVAC Register',
+    img:'https://cdn.shopify.com/s/files/1/0916/9138/5204/files/2_Way_Air_Vent_Covers.png?v=1779853898',
+    link:'https://www.greenvent.us/collections/2-way-air-vent-covers',
+    material:'Steel',
+    locations:['Ceiling','Wall'],
+    functions:['Supply'],
+    colors:['W'],
+    addons:['Mounting screws'],
+    notes:'Available in standard sizes only',
+    customOk:false,
+    filterNote:null
+  }
+};
+
+const COLOR_NAMES = {W:'White',B:'Black',MB:'Matte Black',MG:'Matte Gray',BR:'Brown'};
+const COLOR_SWATCH = {W:'#f5f5f3',B:'#1a1a1a',MB:'#3a3a3a',MG:'#888',BR:'#7B4F2E'};
+
+// ── Calculation constants (same as internal tool) ─────────────────────────
+const TYPES_CALC = {
+  DLS:{subA:6,subB:6,addC:50,addD:50,h:50,frame:0.26,blade:0.09,stiff:0.163},
+  LSD:{subA:8,subB:6,addC:52,addD:52,h:36,frame:0.253,blade:0.079,stiff:0.188},
+  ARG:{subA:6,subB:6,addC:50,addD:50,h:40,frame:0.234,blade:0.064,stiff:0.11},
+  AFL:{subA:6,subB:6,addC:50,addD:50,h:39,frame:0.234,blade:0.094,stiff:0.11},
+  RFG:{subA:6,subB:6,addC:50,addD:50,h:37,frame:0.234,blade:0.094,stiff:0.11}
+};
+const F1=[[50,146000],[100,157000],[150,169000],[200,194000],[250,208000],[300,230000],[350,260000],[400,280000],[450,300000],[500,360000],[550,375000],[600,390000],[650,410000],[700,420000],[750,440000],[800,450000],[850,470000],[900,490000],[950,520000],[1000,540000],[1100,560000],[1200,580000],[1300,600000],[1400,610000],[1500,625000],[1600,712000],[1700,805000],[1800,820000],[1900,850000],[2000,870000],[2200,910000],[2400,1030000],[2600,1100000],[2800,1170000],[3000,1250000],[3200,1320000],[3400,1350000],[3600,1430000],[3800,1500000],[4000,1600000],[4200,1650000],[4400,1700000],[4600,1780000],[4800,1900000],[5000,2000000]];
+const F2=[[0.5,791887],[1.0,952195],[1.5,1113656],[2.0,1278768],[2.5,1440534],[3.0,1602300],[3.5,1763979],[4.0,1925747],[4.5,2087514],[5.0,2249193],[5.5,2410959],[6.0,2572726],[6.5,2734405],[7.0,2896172],[7.5,3057939],[8.0,3219619],[8.5,3381385],[9.0,3543151],[9.5,3704831],[10.0,3872736],[10.5,4034415],[11.0,4196181],[11.5,4357950],[12.0,4519629],[12.5,4681395],[13.0,4843161],[13.5,5004841],[14.0,5166607],[14.5,5328375],[15.0,5490055],[15.5,5651821],[16.0,5813587],[16.5,5975266],[17.0,6137034],[17.5,6298801],[18.0,6460480],[18.5,6622246],[19.0,6784013],[19.5,6945692],[20.0,7107458],[20.5,7275364]];
+
+const DEFAULT_SETTINGS = {
+  aluminumPrice:187131,g2Price:166000,pkgDLS:500000,pkgARG:400000,
+  exchange:26400,asiaMargin:15,tariff:52.5,customerMarkup:1.15
+};
+
+function bracket(arr,val){for(let i=0;i<arr.length;i++){if(val<=arr[i][0])return arr[i][1];}return arr[arr.length-1][1];}
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function qnStr(){return 'GV-QT-'+new Date().getFullYear()+'-'+String(Math.floor(Math.random()*900)+100);}
+function usd(n){return n==null||isNaN(n)?'—':'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function ls(k,d=''){try{return localStorage.getItem(k)??d;}catch{return d;}}
+function lsJSON(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));}catch{}}
+
+function lookupCatalog(type,x,y,color,sku){
+  if(sku) return CATALOG.find(c=>c.sku===sku)||null;
+  return CATALOG.find(c=>c.type===type&&c.x===Number(x)&&c.y===Number(y)&&c.color===color&&!c.pack)||
+         CATALOG.find(c=>c.type===type&&c.x===Number(x)&&c.y===Number(y)&&c.color===color);
+}
+
+function calcCustomPrice(type,x,y,color,settings){
+  const T = TYPES_CALC[type]; if(!T) return null;
+  const MM=25.4, IN2M2=0.00064516;
+  const xN=parseFloat(x), yN=parseFloat(y);
+  if(isNaN(xN)||isNaN(yN)||xN<=0||yN<=0) return null;
+  const a=xN-T.subA/MM, b=yN-T.subB/MM, c=a+T.addC/MM, d=b+T.addD/MM;
+  const facePerim=2*(c+d), neckPerim=2*(a+b);
+  const isSlot=(type==='DLS'||type==='LSD');
+  let O;
+  if(isSlot) O=yN;
+  else if(type==='ARG') O=Math.round(b/(18/MM)-1);
+  else if(type==='AFL') O=Math.round(b/(9/MM)-1);
+  else O=Math.round(b/(9/MM)-1)*0.6;
+  if(O<0)O=0;
+  const P=isSlot?Math.max(0,O/2-1):2;
+  const fr=T.frame*0.0254, bl=T.blade*0.0254, st=T.stiff*0.0254;
+  let Tw=fr*facePerim,Uw=0,Vw=0,Ww=0;
+  if(type==='DLS'){Uw=a*O*bl+b*(O/2)*bl*1.1;Vw=a*P*st;}
+  else if(type==='LSD'){Uw=a*O*bl;Vw=a*P*st;}
+  else if(type==='ARG'){Uw=a*O*bl;Vw=st*P*facePerim;Ww=neckPerim*0.002;}
+  else if(type==='AFL'){Uw=a*O*bl;Vw=b*P*st;}
+  else if(type==='RFG'){Uw=a*O*bl;Vw=b*P*st;Ww=neckPerim*0.002;}
+  const prodWeight=(Tw+Uw+Vw+Ww)*1.05;
+  const shipWeight=prodWeight*1.4;
+  const S=settings;
+  const ex=S.exchange, alum=S.aluminumPrice;
+  const pkgP=type==='DLS'?S.pkgDLS:S.pkgARG;
+  const asia=S.asiaMargin/100, tr=S.tariff/100, markup=S.customerMarkup||1.15;
+  const boxL=c+50/MM, boxW=d+50/MM, boxH=T.h/MM+50/MM;
+  const wkg=shipWeight;
+  const Lc=boxL*2.54,Wc=boxW*2.54,Hc=boxH*2.54;
+  const vol=(Lc*Wc*Hc)/5000;
+  const charge=Math.max(wkg,vol);
+  const maxSide=Math.max(Lc,Wc,Hc);
+  const fileN=(maxSide>40||charge>5)?2:1;
+  let price;
+  if(fileN===1){price=bracket(F1,charge*1000);}
+  else{if(charge>20.5){price=charge*341500;}else{price=bracket(F2,charge);if(charge>19.5&&charge<=20.5)price=Math.min(price,21*341500);}}
+  const shipUSD=price/ex;
+  const faceArea=(c*d)*IN2M2;
+  const pkgCost=pkgP*faceArea;
+  const g2Cost=(type==='ARG'||type==='RFG')?S.g2Price*(a*b)*IN2M2:0;
+  const cogsVND=(prodWeight*alum+g2Cost+pkgCost)*(1+asia);
+  const cogsUSD=cogsVND/ex;
+  const tariffUSD=cogsUSD*tr;
+  const landed=cogsUSD+shipUSD+tariffUSD;
+  const internalSell=Math.floor(landed*2)+0.79;
+  const customerSell=Math.floor(internalSell*markup)+0.79;
+  const estBox=(boxL*10).toFixed(0)+'x'+(boxW*10).toFixed(0)+'x'+(boxH*10).toFixed(0);
+  return {price:customerSell, weightKg:prodWeight.toFixed(2), boxMm:estBox, isCustom:true,
+    neck:(a.toFixed(2)+' × '+b.toFixed(2)), face:(c.toFixed(2)+' × '+d.toFixed(2)),
+    height:(T.h/MM).toFixed(2)};
+}
+
+function getProductData(type,x,y,color,settings,sku){
+  if(!x||!y||!color) return null;
+  const cat=lookupCatalog(type,x,y,color,sku);
+  if(cat){
+    const T=TYPES_CALC[type]||{};
+    const MM=25.4;
+    const a=(parseFloat(x)-(T.subA||6)/MM).toFixed(2);
+    const b=(parseFloat(y)-(T.subB||6)/MM).toFixed(2);
+    const c=(parseFloat(a)+((T.addC||50)/MM)).toFixed(2);
+    const d=(parseFloat(b)+((T.addD||50)/MM)).toFixed(2);
+    const boxParts=cat.boxMm.split('x').map(Number);
+    return {price:cat.price, weightKg:cat.weightKg, boxMm:cat.boxMm, isCustom:false,
+      sku:cat.sku, neck:a+' × '+b, face:c+' × '+d,
+      height:T.h?(T.h/MM).toFixed(2):'—',
+      boxIn:boxParts.length===3?(boxParts[0]/25.4).toFixed(2)+'×'+(boxParts[1]/25.4).toFixed(2)+'×'+(boxParts[2]/25.4).toFixed(2):'—'};
+  }
+  if(NO_CUSTOM.includes(type)) return null;
+  return calcCustomPrice(type,x,y,color,settings);
+}
+
+function genSKU(type,x,y,color){
+  return 'GV.'+type+'.'+x+y+color+'*';
+}
+
+// ── Dimension diagram (same as internal tool) ─────────────────────────────
+function DiagramSVG(){
+  const G='#237D28',O='#E5772A',dim='#888',lw=0.8;
+  function HDim({x1,x2,y,label,color}){return(<>
+    <line x1={x1} y1={y} x2={x2} y2={y} stroke={dim} strokeWidth={lw} markerStart="url(#as)" markerEnd="url(#ae)"/>
+    <text x={(x1+x2)/2} y={y+10} textAnchor="middle" fontFamily="monospace" fontSize="11" fontWeight="bold"
+      fill={color} stroke="white" strokeWidth="4" paintOrder="stroke">{label}</text>
+  </>);}
+  function VDim({x,y1,y2,label,color}){return(<>
+    <line x1={x} y1={y1} x2={x} y2={y2} stroke={dim} strokeWidth={lw} markerStart="url(#as)" markerEnd="url(#ae)"/>
+    <text x={x+9} y={(y1+y2)/2+4} textAnchor="start" fontFamily="monospace" fontSize="11" fontWeight="bold"
+      fill={color} stroke="white" strokeWidth="4" paintOrder="stroke">{label}</text>
+  </>);}
+  return(
+    <svg viewBox="0 0 340 280" style={{width:'100%',maxWidth:380,display:'block',margin:'0 auto'}}>
+      <defs>
+        <marker id="ae" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0.5 L5,3 L0,5.5" fill="none" stroke={dim} strokeWidth="1"/></marker>
+        <marker id="as" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto-start-reverse"><path d="M0,0.5 L5,3 L0,5.5" fill="none" stroke={dim} strokeWidth="1"/></marker>
+      </defs>
+      <line x1="97" y1="191" x2="97" y2="220" stroke={dim} strokeWidth="0.5" strokeDasharray="2 2"/>
+      <line x1="248" y1="191" x2="248" y2="220" stroke={dim} strokeWidth="0.5" strokeDasharray="2 2"/>
+      <line x1="86" y1="202" x2="86" y2="234" stroke={dim} strokeWidth="0.5" strokeDasharray="2 2"/>
+      <line x1="259" y1="202" x2="259" y2="234" stroke={dim} strokeWidth="0.5" strokeDasharray="2 2"/>
+      <line x1="55" y1="233" x2="55" y2="252" stroke={dim} strokeWidth="0.5" strokeDasharray="2 2"/>
+      <line x1="290" y1="233" x2="290" y2="252" stroke={dim} strokeWidth="0.5" strokeDasharray="2 2"/>
+      <line x1="248" y1="80" x2="264" y2="80" stroke={dim} strokeWidth="0.5" strokeDasharray="2 2"/>
+      <line x1="248" y1="191" x2="264" y2="191" stroke={dim} strokeWidth="0.5" strokeDasharray="2 2"/>
+      <line x1="259" y1="69" x2="278" y2="69" stroke={dim} strokeWidth="0.5" strokeDasharray="2 2"/>
+      <line x1="259" y1="202" x2="278" y2="202" stroke={dim} strokeWidth="0.5" strokeDasharray="2 2"/>
+      <line x1="290" y1="38" x2="308" y2="38" stroke={dim} strokeWidth="0.5" strokeDasharray="2 2"/>
+      <line x1="290" y1="233" x2="308" y2="233" stroke={dim} strokeWidth="0.5" strokeDasharray="2 2"/>
+      <rect x="55" y="38" width="235" height="195" fill="none" stroke={G} strokeWidth="2.2"/>
+      <rect x="86" y="69" width="173" height="133" fill="none" stroke={O} strokeWidth="1.5" strokeDasharray="7 4"/>
+      <rect x="97" y="80" width="151" height="111" fill="none" stroke={G} strokeWidth="1.5"/>
+      {[98,114,130,146,162,178].map((yy,i)=>(
+        <line key={i} x1="104" y1={yy} x2="241" y2={yy} stroke={G} strokeWidth="0.9" opacity=".6"/>
+      ))}
+      <HDim x1={97} x2={248} y={210} label="a" color={G}/>
+      <HDim x1={86} x2={259} y={224} label="x" color={O}/>
+      <HDim x1={55} x2={290} y={244} label="c" color={G}/>
+      <VDim x={260} y1={80} y2={191} label="b" color={G}/>
+      <VDim x={274} y1={69} y2={202} label="y" color={O}/>
+      <VDim x={304} y1={38} y2={233} label="d" color={G}/>
+    </svg>
+  );
+}
+
+const PROD_SPECS={
+  DLS:{material:'Alloy aluminum',finish:'Powder coating',addons:'Deflector bar · Mounting screws · Installation guide card'},
+  LSD:{material:'Alloy aluminum',finish:'Powder coating',addons:'Deflector bar · Mounting screws · Installation guide card'},
+  ARG:{material:'Alloy aluminum',finish:'Powder coating',addons:'Pre-filter (MERV 4) · Mounting screws · Installation guide card'},
+  AFL:{material:'Alloy aluminum',finish:'Powder coating',addons:'Installation guide card'},
+  RFG:{material:'Alloy aluminum',finish:'Powder coating',addons:'Pre-filter (MERV 4) · Installation guide card'},
+  SFL:{material:'Steel',finish:'Powder coating',addons:'Floor register trap · Installation guide card'},
+  '2WS':{material:'Steel',finish:'Powder coating',addons:'Mounting screws'},
+};
+
+// ── Main App ──────────────────────────────────────────────────────────────
+function App(){
+  const [step,setStep]=useState('info'); // info | products | preview
+  const [customer,setCustomer]=useState({name:'',email:'',phone:'',address:'',company:''});
+  const [errors,setErrors]=useState({});
+  const [rows,setRows]=useState([{id:1,type:'DLS',x:'',y:'',color:'W',qty:'1'}]);
+  const settings=DEFAULT_SETTINGS;
+  const [quoteNo]=useState(()=>qnStr());
+  const [toast,setToast]=useState(null);
+  const [submitting,setSubmitting]=useState(false);
+  const [submitted,setSubmitted]=useState(false);
+  const fileRef=useRef();
+
+  const showToast=(msg,dur=2500)=>{setToast(msg);setTimeout(()=>setToast(null),dur);};
+
+  const calcs=rows.map(r=>{
+    if(!r.x||!r.y) return {row:r,data:null};
+    const data=getProductData(r.type,parseFloat(r.x),parseFloat(r.y),r.color,settings,r.catalogSku);
+    return {row:r,data};
+  });
+  const validCalcs=calcs.filter(c=>c.data&&!isNaN(parseInt(c.row.qty))&&parseInt(c.row.qty)>0);
+  const totalValue=validCalcs.reduce((s,c)=>s+c.data.price*parseInt(c.row.qty),0);
+
+  const validateInfo=()=>{
+    const e={};
+    if(!customer.name.trim()) e.name='Full name is required';
+    if(!customer.email.trim()) e.email='Email is required';
+    else if(!/\S+@\S+\.\S+/.test(customer.email)) e.email='Enter a valid email';
+    setErrors(e);
+    return Object.keys(e).length===0;
+  };
+
+  const pushPartialLead=async(cust)=>{
+    if(!APPS_SCRIPT_URL||APPS_SCRIPT_URL==='YOUR_APPS_SCRIPT_URL_HERE') return;
+    try{
+      await fetch(APPS_SCRIPT_URL,{method:'POST',body:JSON.stringify({
+        quoteNo,date:todayStr(),name:cust.name,email:cust.email,
+        phone:cust.phone||'',address:cust.address||'',company:cust.company||'',
+        products:'(Step 1 capture — products not yet selected)',
+        totalItems:0,totalValue:'0.00',function_:'',location:''
+      }),headers:{'Content-Type':'application/json'}});
+    }catch(e){}
+  };
+
+  const nextStep=()=>{
+    if(step==='info'){
+      if(validateInfo()){
+        pushPartialLead(customer);
+        setStep('products');
+      }
+    } else if(step==='products') setStep('preview');
+  };
+
+  const uploadFile=e=>{
+    const file=e.target.files[0]; if(!file) return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const lines=ev.target.result.trim().split('\n');
+      const hdrs=lines[0].split(',').map(h=>h.trim().toLowerCase());
+      const parsed=lines.slice(1).map(line=>{
+        const vals=line.split(',').map(v=>v.trim());
+        const o={}; hdrs.forEach((h,i)=>o[h]=vals[i]||'');
+        const type=(o.type||'DLS').toUpperCase();
+        if(!PRODUCTS[type]) return null;
+        const defColor=(PRODUCTS[type]?.colors||['W'])[0];
+        return {id:Date.now()+Math.random(),type,x:o.x||'',y:o.y||'',
+          color:o.color?.toUpperCase()||defColor,qty:o.qty||'1'};
+      }).filter(Boolean);
+      if(parsed.length) setRows(parsed);
+    };
+    reader.readAsText(file); e.target.value='';
+  };
+
+  const downloadTemplate=()=>{
+    const blob=new Blob(['type,x,y,color,qty\nDLS,12,6,W,2\nARG,10,6,W,1'],{type:'text/csv'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='gv-quote-template.csv'; a.click();
+  };
+
+  const submitQuote=async()=>{
+    setSubmitting(true);
+    const lead={
+      id:Date.now(), quoteNo, date:todayStr(),
+      name:customer.name, email:customer.email, phone:customer.phone,
+      address:customer.address, company:customer.company,
+      products:JSON.stringify(validCalcs.map(c=>({
+        type:c.row.type, name:PRODUCTS[c.row.type]?.name,
+        size:c.row.x+'×'+c.row.y, color:COLOR_NAMES[c.row.color],
+        qty:c.row.qty, unitPrice:c.data.price, isCustom:c.data.isCustom
+      }))),
+      totalItems:validCalcs.reduce((s,c)=>s+parseInt(c.row.qty),0),
+      totalValue:totalValue.toFixed(2)
+    };
+    if(APPS_SCRIPT_URL&&APPS_SCRIPT_URL!=='YOUR_APPS_SCRIPT_URL_HERE'){
+      try{
+        await fetch(APPS_SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({...lead,function_:'',location:''}),headers:{'Content-Type':'text/plain'}});
+      }catch(e){}
+    }
+    setSubmitting(false); setSubmitted(true);
+  };
+
+  return (
+    <div style={{minHeight:'100vh',display:'flex',flexDirection:'column',background:'#f8f9f6'}}>
+      {/* Navbar */}
+      <nav className="no-print" style={{background:'#fff',borderBottom:'1px solid #e8ece8',position:'sticky',top:0,zIndex:100,boxShadow:'0 1px 4px rgba(0,0,0,.06)'}}>
+        <div style={{maxWidth:960,margin:'0 auto',padding:'0 20px',display:'flex',alignItems:'center',gap:12,height:58}}>
+          <a href="https://www.greenvent.us" target="_blank" style={{display:'flex',alignItems:'center',gap:8,textDecoration:'none'}}>
+            <img src="assets/logo-icon.png" alt="" style={{height:28}} onError={e=>e.target.style.display='none'}/>
+            <span style={{fontWeight:900,fontSize:16,color:'#237D28',letterSpacing:'0.01em',fontFamily:'var(--font-wordmark,sans-serif)'}}>GREEN VENT</span>
+          </a>
+          <span style={{color:'#ddd'}}>|</span>
+          <span style={{fontSize:13,color:'#888',fontWeight:500}}>Custom Quote</span>
+          <div style={{flex:1}}/>
+          <a href="https://www.greenvent.us/pages/how-to-measure-your-vent" target="_blank"
+            style={{fontSize:12,color:'#237D28',fontWeight:600,textDecoration:'none',display:'flex',alignItems:'center',gap:4}}>
+            📐 How to Measure
+          </a>
+          <a href="https://www.greenvent.us/pages/install-guides" target="_blank"
+            style={{fontSize:12,color:'#237D28',fontWeight:600,textDecoration:'none',display:'flex',alignItems:'center',gap:4}}>
+            🔧 Install Guides
+          </a>
+        </div>
+      </nav>
+
+      {toast&&<div style={{position:'fixed',bottom:72,left:'50%',transform:'translateX(-50%)',
+        background:'#1a1a1a',color:'#fff',padding:'9px 20px',borderRadius:999,
+        fontSize:13,fontWeight:500,zIndex:9999,animation:'gv-toast .2s ease',whiteSpace:'nowrap'}}>{toast}</div>}
+
+      <div style={{flex:1,maxWidth:960,margin:'0 auto',padding:'28px 16px',width:'100%'}}>
+
+        {/* Stepper */}
+        {!submitted&&<div className="stepper no-print">
+          {[['info','1','Your Info'],['products','2','Products'],['preview','3','Review & Submit']].map(([s,n,lbl])=>(
+            <div key={s} className="step-item">
+              <div className={'step-dot'+(step===s?' active':(['products','preview'].includes(step)&&s==='info')||step==='preview'&&s==='products'?' done':'')}>{n}</div>
+              <div className={'step-label'+(step===s?' active':'')}>{lbl}</div>
+            </div>
+          ))}
+        </div>}
+
+        {/* STEP 1: Customer Info */}
+        {step==='info'&&<div className="fade-in">
+          <div style={{textAlign:'center',marginBottom:28}}>
+            <div style={{fontSize:13,fontWeight:600,color:'#237D28',marginBottom:6,letterSpacing:'0.05em',textTransform:'uppercase'}}>Custom Product Quotation</div>
+            <h1 style={{margin:'0 0 10px',fontSize:'clamp(1.4rem,3vw,2rem)',fontWeight:800,color:'#1a1a1a',lineHeight:1.2}}>Get Your Custom Vent Quote</h1>
+            <p style={{margin:'0 auto',maxWidth:520,color:'#666',fontSize:14,lineHeight:1.6}}>
+              Tell us a little about yourself, then choose your product and size. We'll generate a custom quote instantly — no waiting, no back-and-forth.
+            </p>
+            <div style={{display:'inline-flex',alignItems:'center',gap:24,marginTop:14,padding:'8px 20px',borderRadius:999,background:'#e8f4e8',border:'1px solid #86efac'}}>
+              <a href="https://www.greenvent.us/pages/how-to-measure-your-vent" target="_blank" style={{fontSize:12,color:'#237D28',fontWeight:600,textDecoration:'none',display:'flex',alignItems:'center',gap:4}}>
+                📐 How to measure your vent
+              </a>
+              <span style={{color:'#86efac'}}>|</span>
+              <a href="https://www.greenvent.us/pages/install-guides" target="_blank" style={{fontSize:12,color:'#237D28',fontWeight:600,textDecoration:'none',display:'flex',alignItems:'center',gap:4}}>
+                🔧 Installation guides
+              </a>
+            </div>
+          </div>
+
+          <div className="section-card" style={{maxWidth:600,margin:'0 auto'}}>
+            <div className="step-header"><div className="step-num">1</div><div className="step-title">Your Information</div></div>
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px 16px'}}>
+              {[
+                {lbl:'Full Name *',f:'name',ph:'Jane Smith',full:false,type:'text'},
+                {lbl:'Email Address *',f:'email',ph:'jane@email.com',full:false,type:'email'},
+                {lbl:'Phone (optional)',f:'phone',ph:'+1 (555) 000-0000',full:false,type:'tel'},
+                {lbl:'Company (optional)',f:'company',ph:'Your company',full:false,type:'text'},
+                {lbl:'Shipping Address (optional)',f:'address',ph:'City, State, ZIP',full:true,type:'text'},
+              ].map(({lbl,f,ph,full,type})=>(
+                <label key={f} style={{display:'flex',flexDirection:'column',gap:4,gridColumn:full?'1/-1':'auto'}}>
+                  <span style={{fontSize:12,fontWeight:600,color:'#555'}}>{lbl}</span>
+                  <input type={type} value={customer[f]} placeholder={ph}
+                    onChange={e=>setCustomer(c=>({...c,[f]:e.target.value}))}
+                    style={{padding:'9px 12px',borderRadius:9,border:'1px solid '+(errors[f]?'#dc2626':'#dde3dd'),fontSize:13,color:'#1a1a1a',background:'#fff',transition:'border .15s'}}/>
+                  {errors[f]&&<span style={{fontSize:11,color:'#dc2626'}}>{errors[f]}</span>}
+                </label>
+              ))}
+            </div>
+            <div style={{marginTop:20,textAlign:'right'}}>
+              <button className="btn-primary" onClick={nextStep}>Continue — Choose Products →</button>
+            </div>
+          </div>
+        </div>}
+
+        {/* STEP 2: Products */}
+        {step==='products'&&<div className="fade-in">
+
+          {/* Product Gallery */}
+          <div className="section-card">
+            <div className="step-header"><div className="step-num">2</div><div className="step-title">Select Your Products</div></div>
+            <p style={{fontSize:13,color:'#666',margin:'-4px 0 16px',lineHeight:1.5}}>
+              Browse our product lines below. Click any card to learn more, or start adding items directly in the order table.
+            </p>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(210px,1fr))',gap:14}}>
+              {Object.entries(PRODUCTS).map(([code,p])=>(
+                <div key={code} className="prod-card">
+                  <div style={{position:'relative'}}>
+                    <img src={p.img} alt={p.name} style={{width:'100%',height:155,objectFit:'cover',background:'#f5f5f3'}}/>
+                    <div style={{position:'absolute',top:8,left:8,display:'flex',gap:4,flexWrap:'wrap'}}>
+                      <span className={'badge '+(p.material==='Aluminum'?'badge-green':'badge-gray')}>{p.material}</span>
+                      {!p.customOk&&<span className="badge badge-orange">Standard Only</span>}
+                    </div>
+                    <a href={p.link} target="_blank" style={{position:'absolute',top:8,right:8,background:'rgba(255,255,255,.9)',borderRadius:999,padding:'3px 8px',fontSize:10,fontWeight:700,color:'#237D28',textDecoration:'none',backdropFilter:'blur(4px)'}}>View ↗</a>
+                  </div>
+                  <div className="prod-card-body">
+                    <div style={{fontWeight:700,fontSize:13,marginBottom:6,color:'#1a1a1a',lineHeight:1.3}}>{p.name}</div>
+                    <div style={{display:'flex',flexWrap:'wrap',gap:4,marginBottom:8}}>
+                      {p.functions.map(f=><span key={f} className={'badge '+(f==='Supply'?'badge-teal':'badge-gray')}>{f} Air</span>)}
+                      {p.locations.map(l=><span key={l} className="badge badge-gray">{l}</span>)}
+                    </div>
+                    <div style={{display:'flex',gap:5,marginBottom:6,alignItems:'center'}}>
+                      <span style={{fontSize:10,color:'#888',fontWeight:500}}>Colors:</span>
+                      {p.colors.map(c=>(
+                        <div key={c} title={COLOR_NAMES[c]} style={{width:14,height:14,borderRadius:'50%',background:COLOR_SWATCH[c],border:'1.5px solid #ccc'}}/>
+                      ))}
+                    </div>
+                    {p.filterNote&&<div style={{fontSize:10,color:'#237D28',fontWeight:600}}>✓ {p.filterNote}</div>}
+                    {p.notes&&<div style={{fontSize:10,color:'#888',marginTop:4,lineHeight:1.4,fontStyle:'italic'}}>{p.notes}</div>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Order Table */}
+          <div className="section-card">
+            <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:16}}>
+              <div className="step-num" style={{background:'#237D28',color:'#fff',borderRadius:'50%',width:28,height:28,display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,fontSize:13,flexShrink:0}}>↓</div>
+              <div style={{fontWeight:700,fontSize:16}}>Build Your Order</div>
+              <div style={{marginLeft:'auto',display:'flex',gap:6,alignItems:'center',flexWrap:'wrap'}}>
+                <button onClick={downloadTemplate} style={{padding:'5px 10px',borderRadius:7,border:'1px solid #dde3dd',background:'#fff',fontSize:11,cursor:'pointer',color:'#555',fontWeight:500}}>↓ Template</button>
+                <button onClick={()=>fileRef.current.click()} style={{padding:'5px 10px',borderRadius:7,border:'1px solid #dde3dd',background:'#fff',fontSize:11,cursor:'pointer',color:'#555',fontWeight:500}}>↑ Upload CSV</button>
+                <input type="file" accept=".csv" ref={fileRef} style={{display:'none'}} onChange={uploadFile}/>
+                <a href="https://www.greenvent.us/pages/how-to-measure-your-vent" target="_blank"
+                  style={{fontSize:11,color:'#237D28',fontWeight:600,textDecoration:'none',padding:'5px 10px',border:'1px solid #86efac',borderRadius:7,background:'#e8f4e8'}}>
+                  📐 Size Guide
+                </a>
+                <a href="https://www.greenvent.us/pages/install-guides" target="_blank"
+                  style={{fontSize:11,color:'#237D28',fontWeight:600,textDecoration:'none',padding:'5px 10px',border:'1px solid #86efac',borderRadius:7,background:'#e8f4e8'}}>
+                  🔧 Install Guide
+                </a>
+              </div>
+            </div>
+
+            <div className="table-scroll">
+              <table style={{borderCollapse:'collapse',fontSize:12,whiteSpace:'nowrap',width:'100%',minWidth:700}}>
+                <thead>
+                  <tr style={{background:'#f5f7f5',borderBottom:'2px solid #e8ece8'}}>
+                    {['Product','Color','Duct Opening W (in)','Duct Opening H (in)','Qty','Unit Price','Status',''].map((h,i)=>(
+                      <th key={i} style={{padding:'9px 10px',textAlign:i>3&&i<7?'right':'left',color:'#666',fontSize:10,fontWeight:700,letterSpacing:'0.04em',textTransform:'uppercase'}}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r,i)=>{
+                    const c=calcs[i];
+                    const prod=PRODUCTS[r.type]||{};
+                    const availColors=prod.colors||['W'];
+                    const noCustom=NO_CUSTOM.includes(r.type);
+                    return (
+                      <tr key={r.id} style={{borderBottom:'1px solid #f0f2f0'}}>
+                        <td style={{padding:'7px 10px',minWidth:200}}>
+                          <select value={r.type} onChange={e=>{
+                            const t=e.target.value;
+                            const defColor=(PRODUCTS[t]?.colors||['W'])[0];
+                            setRows(rs=>rs.map((rx,j)=>j===i?{...rx,type:t,color:defColor,x:'',y:''}:rx));
+                          }} style={{...{},padding:'6px 8px',borderRadius:8,border:'1px solid #dde3dd',fontSize:12,background:'#fff',cursor:'pointer',width:'100%'}}>
+                            {Object.entries(PRODUCTS).map(([code,p])=>(
+                              <option key={code} value={code}>{p.name}</option>
+                            ))}
+                          </select>
+                        </td>
+                        <td style={{padding:'7px 10px',minWidth:120}}>
+                          <select value={r.color} onChange={e=>setRows(rs=>rs.map((rx,j)=>j===i?{...rx,color:e.target.value}:rx))}
+                            style={{padding:'6px 8px',borderRadius:8,border:'1px solid #dde3dd',fontSize:12,background:'#fff',cursor:'pointer',width:'100%'}}>
+                            {availColors.map(c=><option key={c} value={c}>{COLOR_NAMES[c]}</option>)}
+                          </select>
+                        </td>
+                        <td style={{padding:'7px 10px'}}>
+                          <input type="number" className="gv-num tbl-inp" value={r.x} placeholder="e.g. 10"
+                            onChange={e=>setRows(rs=>rs.map((rx,j)=>j===i?{...rx,x:e.target.value}:rx))}
+                            style={{width:80}} disabled={noCustom&&r.x}/>
+                          {noCustom&&<div style={{fontSize:10,color:'#888',marginTop:2}}>Select from catalog</div>}
+                        </td>
+                        <td style={{padding:'7px 10px'}}>
+                          <input type="number" className="gv-num tbl-inp" value={r.y} placeholder="e.g. 4"
+                            onChange={e=>setRows(rs=>rs.map((rx,j)=>j===i?{...rx,y:e.target.value}:rx))}
+                            style={{width:80}} disabled={noCustom&&r.y}/>
+                        </td>
+                        <td style={{padding:'7px 10px',textAlign:'right'}}>
+                          <input type="number" className="gv-num tbl-inp" value={r.qty} min="1"
+                            onChange={e=>setRows(rs=>rs.map((rx,j)=>j===i?{...rx,qty:e.target.value}:rx))}
+                            style={{width:56,textAlign:'right'}}/>
+                        </td>
+                        <td style={{padding:'7px 10px',textAlign:'right',fontWeight:700,color:'#237D28',fontSize:13}}>
+                          {c.data?usd(c.data.price):<span style={{color:'#ccc'}}>—</span>}
+                        </td>
+                        <td style={{padding:'7px 10px',textAlign:'right'}}>
+                          {c.data?(
+                            c.data.isCustom
+                              ?<span className="custom-badge">📐 Custom Order</span>
+                              :<span className="catalog-badge">✓ In Stock</span>
+                          ):(r.x&&r.y?<span style={{fontSize:10,color:'#dc2626'}}>No match</span>:<span style={{fontSize:10,color:'#ccc'}}>—</span>)}
+                        </td>
+                        <td style={{padding:'7px 10px'}}>
+                          {rows.length>1&&<button onClick={()=>setRows(rs=>rs.filter((_,j)=>j!==i))}
+                            style={{border:'none',background:'none',color:'#ccc',fontSize:16,cursor:'pointer',padding:'2px 4px'}}
+                            onMouseOver={e=>e.target.style.color='#dc2626'} onMouseOut={e=>e.target.style.color='#ccc'}>✕</button>}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Catalog helper for SFL/2WS — separated by row */}
+            {rows.map((r,ri)=>{
+              if(!NO_CUSTOM.includes(r.type)) return null;
+              const opts=CATALOG.filter(c=>c.type===r.type&&c.color===r.color);
+              if(!opts.length) return null;
+              return (
+                <div key={ri} style={{marginTop:8,padding:'10px 14px',borderRadius:9,background:'#fffbeb',border:'1px solid #fde68a'}}>
+                  <div style={{fontSize:11,fontWeight:600,color:'#92400e',marginBottom:6}}>
+                    📦 Row #{ri+1} — {PRODUCTS[r.type]?.shortName} available sizes ({COLOR_NAMES[r.color]}):
+                  </div>
+                  <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
+                    {opts.map(o=>{
+                      const selected=r.catalogSku===o.sku||((!r.catalogSku)&&r.x===String(o.x)&&r.y===String(o.y)&&!o.pack);
+                      return(
+                        <button key={o.sku} onClick={()=>setRows(rs=>rs.map((rx,j)=>j===ri?{...rx,x:String(o.x),y:String(o.y),catalogSku:o.sku}:rx))}
+                          style={{padding:'5px 12px',borderRadius:7,border:'1px solid '+(selected?'#237D28':'#fde68a'),
+                            background:selected?'#e8f4e8':'#fff',
+                            fontSize:11,cursor:'pointer',color:'#92400e',fontWeight:500,transition:'all .15s'}}>
+                          {o.x}×{o.y}{o.pack?` (${o.pack}-pack)`:''} — {usd(o.price)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:12}}>
+              <button onClick={()=>setRows(rs=>[...rs,{id:Date.now(),type:'DLS',x:'',y:'',color:'W',qty:'1'}])}
+                style={{padding:'7px 14px',borderRadius:8,border:'1px dashed #237D28',background:'#e8f4e8',color:'#237D28',fontSize:12,fontWeight:600,cursor:'pointer'}}>
+                + Add Another Product
+              </button>
+              {validCalcs.length>0&&(
+                <div style={{fontWeight:700,fontSize:15,color:'#237D28'}}>
+                  Estimated Total: {usd(totalValue)}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div style={{display:'flex',justifyContent:'space-between',marginTop:4}}>
+            <button className="btn-secondary" onClick={()=>setStep('info')}>← Back</button>
+            <button className="btn-primary" onClick={()=>{if(validCalcs.length>0)nextStep();else showToast('Please add at least one product with size.');}}
+              disabled={validCalcs.length===0} style={{opacity:validCalcs.length===0?.5:1}}>
+              Review My Quote →
+            </button>
+          </div>
+        </div>}
+
+        {/* STEP 3: Preview */}
+        {step==='preview'&&(
+          <div className="fade-in">
+            {!submitted&&<div className="no-print" style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
+              <button className="btn-secondary" onClick={()=>setStep('products')}>← Edit Products</button>
+              <div style={{display:'flex',gap:8}}>
+                <button className="btn-secondary" onClick={()=>window.print()}>🖨 Print / Save PDF</button>
+                <button className="btn-primary" onClick={submitQuote} disabled={submitting}>
+                  {submitting?'Submitting...':'✓ Submit Quote Request'}
+                </button>
+              </div>
+            </div>}
+
+            <div className="print-area" style={{background:'#fff',borderRadius:14,boxShadow:'0 2px 20px rgba(0,0,0,.08)',padding:'40px 48px',border:'1px solid #fff'}}>
+              {/* Header */}
+              <div style={{marginBottom:24}}>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',paddingBottom:14,borderBottom:'2px solid #237D28',marginBottom:14}}>
+                  <div>
+                    <img src="assets/logo-lockup.png"
+                      alt="Green Vent" style={{height:64,display:'block'}}
+                      onError={e=>{e.target.src='assets/logo-greenvent.png';e.target.onerror=()=>{e.target.style.display='none';document.getElementById('logo-fallback').style.display='block';};}}/>
+                    <span id="logo-fallback" style={{display:'none',fontWeight:900,fontSize:22,color:'#237D28',letterSpacing:'0.04em'}}>GREEN VENT</span>
+                  </div>
+                  <div style={{textAlign:'right',fontSize:11,lineHeight:1.7}}>
+                    <div style={{fontWeight:700,fontSize:12,color:'#1a1a1a'}}>GREEN VENT INTERNATIONAL LLC</div>
+                    <div style={{color:'#666'}}>5900 Balcones Drive STE 100, Austin TX 78731</div>
+                    <div style={{color:'#666'}}>www.greenvent.us · www.airventcover.com</div>
+                    <div style={{color:'#237D28',fontWeight:500}}>info@greenvent.us</div>
+                  </div>
+                </div>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+                  <div style={{fontSize:28,fontWeight:900,letterSpacing:'0.06em',color:'#1a1a1a',textTransform:'uppercase'}}>QUOTATION</div>
+                  <div style={{textAlign:'right'}}>
+                    <div style={{fontWeight:700,color:'#237D28',fontSize:13}}>{quoteNo}</div>
+                    <div style={{fontSize:11,color:'#888',marginTop:2}}>{todayStr()}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bill To */}
+              <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:28,marginBottom:24}}>
+                <div>
+                  <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em',color:'#888',marginBottom:6}}>Bill To</div>
+                  <div style={{fontWeight:700,fontSize:14}}>{customer.name}</div>
+                  {customer.company&&<div style={{fontSize:12,color:'#555'}}>{customer.company}</div>}
+                  {customer.address&&<div style={{fontSize:12,color:'#666',marginTop:2}}>{customer.address}</div>}
+                  <div style={{fontSize:12,color:'#666'}}>{customer.email}</div>
+                  {customer.phone&&<div style={{fontSize:12,color:'#666'}}>{customer.phone}</div>}
+                </div>
+                <div>
+                  <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em',color:'#888',marginBottom:6}}>Quote Details</div>
+                  {[['Quote No.',quoteNo],['Date',todayStr()],['Valid for','30 days']].map(([l,v])=>(
+                    <div key={l} style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
+                      <span style={{fontSize:11,color:'#888'}}>{l}</span>
+                      <span style={{fontSize:11,fontWeight:700}}>{v}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Products table */}
+              <table style={{width:'100%',borderCollapse:'collapse',fontSize:11,marginBottom:20}}>
+                <thead>
+                  <tr style={{background:'#237D28',color:'#fff'}}>
+                    {['#','Product','SKU','Duct Size (in)','Neck Size (in)','Face Size (in)','H (in)','Qty','Unit Price','Total'].map((h,i)=>(
+                      <th key={i} style={{padding:'8px 8px',textAlign:i<3?'left':'right',fontWeight:600,fontSize:10}}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {validCalcs.map((c,i)=>{
+                    const p=PRODUCTS[c.row.type]||{};
+                    const qty=parseInt(c.row.qty);
+                    const sku=c.data.sku||genSKU(c.row.type,c.row.x,c.row.y,c.row.color);
+                    return (
+                      <tr key={i} className="pv-row" style={{background:i%2===0?'#fff':'#fafaf8',borderBottom:'1px solid #f0f0ee'}}>
+                        <td style={{padding:'8px 8px',color:'#888'}}>{i+1}</td>
+                        <td style={{padding:'8px 8px',fontWeight:500}}>
+                          {p.name}
+                          <div style={{fontSize:10,color:'#888'}}>{COLOR_NAMES[c.row.color]}{c.data.isCustom?' · Custom Order':''}</div>
+                        </td>
+                        <td style={{padding:'8px 8px',fontFamily:'monospace',fontSize:10,color:'#666'}}>{sku}</td>
+                        <td style={{padding:'8px 8px',textAlign:'right'}}>{c.row.x} × {c.row.y}</td>
+                        <td style={{padding:'8px 8px',textAlign:'right'}}>{c.data.neck}</td>
+                        <td style={{padding:'8px 8px',textAlign:'right'}}>{c.data.face}</td>
+                        <td style={{padding:'8px 8px',textAlign:'right'}}>{c.data.height}</td>
+                        <td style={{padding:'8px 8px',textAlign:'right'}}>{qty}</td>
+                        <td style={{padding:'8px 8px',textAlign:'right'}}>{usd(c.data.price)}</td>
+                        <td style={{padding:'8px 8px',textAlign:'right',fontWeight:700}}>{usd(c.data.price*qty)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                <tfoot>
+                  <tr style={{borderTop:'2px solid #237D28',background:'#e8f4e8'}}>
+                    <td colSpan={8} style={{padding:'10px 8px',textAlign:'right',fontWeight:700,fontSize:12}}>Total</td>
+                    <td/>
+                    <td style={{padding:'10px 8px',textAlign:'right',fontWeight:800,fontSize:14,color:'#237D28'}}>{usd(totalValue)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+
+              {/* Dimension diagram + legend */}
+              <div className="tech-specs-section" style={{marginBottom:20,padding:'16px 20px',background:'#f8f9f6',borderRadius:10,border:'1px solid #e8ece8'}}>
+                <div style={{fontWeight:700,fontSize:13,marginBottom:12}}>Technical Specifications</div>
+                <div style={{display:'flex',gap:24,alignItems:'flex-start',flexWrap:'wrap'}}>
+                  <div style={{flex:'0 0 auto',width:'48%',minWidth:200}}>
+                    <div style={{fontSize:11,fontWeight:500,color:'#888',marginBottom:6}}>Dimension Diagram — Front View</div>
+                    <DiagramSVG/>
+                  </div>
+                  <div style={{flex:1,minWidth:160,paddingTop:4}}>
+                    <div style={{fontWeight:600,fontSize:11,marginBottom:6}}>Dimension Legend</div>
+                    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'4px 12px',marginBottom:8}}>
+                      {[['x','Duct opening width'],['y','Duct opening height'],['a','Neck width'],['b','Neck height'],['c','Face width'],['d','Face height']].map(([k,v])=>(
+                        <div key={k} style={{display:'flex',gap:5,fontSize:11}}>
+                          <span style={{fontWeight:700,fontFamily:'monospace',color:'#237D28',width:12,flexShrink:0}}>{k}</span>
+                          <span style={{color:'#666'}}>{v}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{fontSize:10,color:'#aaa',marginBottom:10}}>Neck &lt; Duct Opening &lt; Face. All dimensions in inches.</div>
+                    <p style={{fontSize:10,color:'#777',margin:0,lineHeight:1.6}}>The neck sits just inside the duct opening (≈15/64″–5/16″); the face overlaps the wall by a wider margin (≈2″), depending on product type.</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Product specs per unique type */}
+              <div style={{marginBottom:20}}>
+                <div style={{fontWeight:700,fontSize:13,marginBottom:10}}>Product Specifications</div>
+                {(()=>{
+                  const seen=new Set();
+                  return validCalcs.filter(c=>!seen.has(c.row.type)&&seen.add(c.row.type)).map(c=>{
+                    const p=PRODUCTS[c.row.type]||{};
+                    const sp=PROD_SPECS[c.row.type]||{};
+                    const T=TYPES_CALC[c.row.type];
+                    const hIn=T?(T.h/25.4).toFixed(2):'—';
+                    return (
+                      <div key={c.row.type} style={{marginBottom:8,padding:'12px 14px',borderRadius:8,border:'1px solid #e8ece8',background:'#fff'}}>
+                        <div style={{fontWeight:700,color:'#237D28',fontSize:12,marginBottom:8}}>{p.name}</div>
+                        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'4px 16px',fontSize:11}}>
+                          <div><span style={{color:'#888'}}>Material: </span>{sp.material}</div>
+                          <div><span style={{color:'#888'}}>Finish: </span>{sp.finish}</div>
+                          <div><span style={{color:'#888'}}>Height: </span>{hIn}″</div>
+                          <div style={{gridColumn:'1/-1'}}><span style={{color:'#888'}}>Accessories: </span>{sp.addons}</div>
+                        </div>
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
+
+              {/* Remarks */}
+              <div style={{marginBottom:20,padding:'14px 18px',background:'#f8f9f6',borderRadius:10,border:'1px solid #e8ece8'}}>
+                <div style={{fontWeight:700,fontSize:12,marginBottom:8}}>Notes & Terms</div>
+                <ol style={{paddingLeft:18,fontSize:11,lineHeight:1.9,color:'#555',margin:0}}>
+                  <li>This quotation is valid for 30 days. Please inquire again after expiry.</li>
+                  <li>Delivery after payment confirmation: <strong>3–5 business days</strong> for standard in-stock sizes; <strong>15–25 business days</strong> for custom-sized orders.</li>
+                  <li>Custom-sized products are non-refundable. Please review specifications carefully before ordering.</li>
+                  <li>For questions, contact us at <span style={{color:'#237D28',fontWeight:500}}>info@greenvent.us</span></li>
+                  <li>Installation guides: <span style={{color:'#237D28',fontWeight:500}}>service.greenvent.us</span></li>
+                </ol>
+              </div>
+
+              <div style={{borderTop:'1px solid #e8ece8',paddingTop:10,display:'flex',justifyContent:'space-between',fontSize:10,color:'#aaa'}}>
+                <span>Green Vent International LLC · greenvent.us</span>
+                <span>Page 1 of 1</span>
+              </div>
+            </div>
+
+            {!submitted&&<div className="no-print" style={{display:'flex',justifyContent:'flex-end',gap:8,marginTop:12}}>
+              <button className="btn-secondary" onClick={()=>window.print()}>🖨 Print / Save PDF</button>
+              <button className="btn-primary" onClick={submitQuote} disabled={submitting}>
+                {submitting?<span style={{display:'flex',alignItems:'center',gap:6}}><span style={{width:14,height:14,border:'2px solid rgba(255,255,255,.4)',borderTopColor:'#fff',borderRadius:'50%',display:'inline-block',animation:'spin 1s linear infinite'}}/> Submitting…</span>:'✓ Submit Quote Request'}
+              </button>
+            </div>}
+
+            {/* Submitted success — hidden in print so quotation prints instead */}
+            {submitted&&(
+              <div className="submitted-screen no-print fade-in" style={{textAlign:'center',padding:'60px 20px'}}>
+                <div style={{fontSize:56,marginBottom:16}}>✅</div>
+                <h2 style={{margin:'0 0 10px',fontSize:22,fontWeight:800,color:'#1a1a1a'}}>Quote Request Submitted!</h2>
+                <p style={{color:'#666',fontSize:14,lineHeight:1.7,maxWidth:440,margin:'0 auto 24px'}}>
+                  Thank you, <strong>{customer.name}</strong>! We've received your request and will follow up at <strong>{customer.email}</strong> within 1 business day.
+                </p>
+                <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap'}}>
+                  <button className="btn-secondary" onClick={()=>window.print()}>🖨 Save as PDF</button>
+                  <button className="btn-secondary" onClick={()=>{
+                    setSubmitted(false);setStep('info');
+                    setCustomer({name:'',email:'',phone:'',address:'',company:''});
+                    setRows([{id:Date.now(),type:'DLS',x:'',y:'',color:'W',qty:'1'}]);
+                    window.scrollTo(0,0);
+                  }}>← Start New Quote</button>
+                  <a href="https://www.greenvent.us" target="_blank" className="btn-primary" style={{textDecoration:'none',display:'inline-flex',alignItems:'center'}}>
+                    Shop Our Products ↗
+                  </a>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Footer */}
+      <footer className="no-print" style={{borderTop:'1px solid #e8ece8',padding:'10px 20px',textAlign:'center',fontSize:11,color:'#bbb',background:'#fff'}}>
+        <span>© 2026 Green Vent International LLC · </span>
+        <a href="https://www.greenvent.us" target="_blank" style={{color:'#bbb'}}>greenvent.us</a>
+      </footer>
+
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
